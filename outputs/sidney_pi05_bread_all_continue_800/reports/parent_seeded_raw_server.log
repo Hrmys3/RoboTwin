@@ -1,0 +1,19 @@
+The PI05 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: /home/catlab/pi05_models/official-e49e2ab6c11f-camera-map-v1
+✓ Loaded state dict from model.safetensors
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight
+All keys loaded successfully!
+[SIDNEY LEROBOT READY] checkpoint=/home/catlab/RoboTwin/outputs/sidney_pi05_bread_square_lora_652/checkpoints/005216/pretrained_model; execute_steps=25; trace=/home/catlab/RoboTwin/outputs/sidney_pi05_bread_all_continue_800/reports/parent_seeded_raw_stability.jsonl
+[CASE] seed=0; task=place_bread_basket
+[CASE] seed=1; task=place_bread_basket
+[CASE] seed=2; task=place_bread_basket
+[CASE] seed=3; task=place_bread_basket
+[CASE] seed=4; task=place_bread_basket
+[CASE] seed=5; task=place_bread_basket
+[CASE] seed=6; task=place_bread_basket
+[CASE] seed=7; task=place_bread_basket
+[CASE] seed=8; task=place_bread_basket
+[CASE] seed=9; task=place_bread_basket

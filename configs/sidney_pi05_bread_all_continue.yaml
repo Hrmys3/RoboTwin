@@ -1,0 +1,52 @@
+dataset:
+  repo_id: RoboTwin-bread-demo-clean-local50-aloha_agilex-joint
+  root: /home/catlab/robotwin-vla-miniloop/data/lerobot/RoboTwin-bread-demo-clean-local50-aloha_agilex-joint
+  episodes: null
+  image_transforms:
+    enable: false
+  use_imagenet_stats: true
+  video_backend: pyav
+  streaming: false
+
+policy:
+  type: pi05
+  pretrained_path: /home/catlab/RoboTwin/outputs/sidney_pi05_bread_square_lora_652/checkpoints/005216/pretrained_model
+  device: cuda
+  dtype: bfloat16
+  use_amp: false
+  use_peft: true
+  push_to_hub: false
+  gradient_checkpointing: true
+  compile_model: false
+
+output_dir: outputs/sidney_pi05_bread_all_continue_800
+job_name: sidney_pi05_bread_all_continue_800
+resume: false
+seed: 1001
+num_workers: 0
+batch_size: 1
+steps: 6400
+eval_freq: 0
+log_freq: 80
+save_checkpoint: true
+save_freq: 1600
+use_policy_training_preset: false
+
+optimizer:
+  type: adamw
+  lr: 1.0e-6
+  weight_decay: 0.01
+  grad_clip_norm: 1.0
+  betas: [0.9, 0.95]
+  eps: 1.0e-8
+
+scheduler:
+  type: cosine_decay_with_warmup
+  num_warmup_steps: 20
+  num_decay_steps: 800
+  peak_lr: 1.0e-6
+  decay_lr: 1.0e-7
+
+wandb:
+  enable: false
+  disable_artifact: true

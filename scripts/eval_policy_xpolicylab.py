@@ -4,6 +4,7 @@ import argparse
 import ast
 import copy
 import importlib
+import json
 import multiprocessing as mp
 import os
 import queue
@@ -794,11 +795,19 @@ def eval_remote_policy(
     now_id = 0
     succ_seed = 0
     now_seed = st_seed
+    fixed_seed_text = os.environ.get("ROBOTWIN_EVAL_SEEDS")
+    fixed_seeds = None
+    if fixed_seed_text:
+        fixed_seeds = [int(value.strip()) for value in fixed_seed_text.split(",")]
+        if len(fixed_seeds) != test_num or len(set(fixed_seeds)) != len(fixed_seeds):
+            raise ValueError("ROBOTWIN_EVAL_SEEDS must contain test_num distinct seeds")
     clear_cache_freq = args["clear_cache_freq"]
     args["eval_mode"] = True
     consecutive_env_errors = 0
 
     while succ_seed < test_num:
+        if fixed_seeds is not None:
+            now_seed = fixed_seeds[succ_seed]
         render_freq = args["render_freq"]
         args["render_freq"] = 0
         episode_info = {"info": {}}
@@ -810,18 +819,24 @@ def eval_remote_policy(
                 task_env.close_env()
             except UnStableError:
                 safe_close_env(task_env)
+                if fixed_seeds is not None:
+                    raise RuntimeError(f"Fixed evaluation seed {now_seed} is unstable during expert check")
                 print(f"skip unstable seed={now_seed} (expert check)")
                 now_seed += 1
                 args["render_freq"] = render_freq
                 continue
             except Exception as e:
                 safe_close_env(task_env)
+                if fixed_seeds is not None:
+                    raise RuntimeError(f"Expert check failed for fixed seed {now_seed}") from e
                 now_seed += 1
                 args["render_freq"] = render_freq
                 print(f"error occurs during expert check! seed={now_seed - 1} err={type(e).__name__}: {e}")
                 continue
 
         if expert_check and not (task_env.plan_success and task_env.check_success()):
+            if fixed_seeds is not None:
+                raise RuntimeError(f"Expert failed for fixed evaluation seed {now_seed}")
             now_seed += 1
             args["render_freq"] = render_freq
             continue
@@ -831,11 +846,15 @@ def eval_remote_policy(
             task_env.setup_demo(now_ep_num=now_id, seed=now_seed, is_test=True, **args)
         except UnStableError:
             safe_close_env(task_env)
+            if fixed_seeds is not None:
+                raise RuntimeError(f"Fixed evaluation seed {now_seed} is unstable during setup")
             print(f"skip unstable seed={now_seed} (eval setup)")
             now_seed += 1
             continue
         except Exception as e:
             safe_close_env(task_env)
+            if fixed_seeds is not None:
+                raise RuntimeError(f"Setup failed for fixed evaluation seed {now_seed}") from e
             print(f"skip seed={now_seed} setup error: {type(e).__name__}: {e}")
             now_seed += 1
             continue
@@ -877,6 +896,7 @@ def eval_remote_policy(
         succ = False
         rollout_steps = 0
         rollout_failed = False
+        previous_sim_qpos = None
         prepare_policy_case(model_client, task_name, now_seed, instruction, action_type)
         reset_policy(model_client)
         try:
@@ -902,6 +922,13 @@ def eval_remote_policy(
                     )
                     task_env.take_action(flat_action, action_type=robotwin_action_type)
                     rollout_steps += 1
+                    previous_sim_qpos = append_simulated_qpos_trace(
+                        task_env,
+                        flat_action,
+                        seed=now_seed,
+                        rollout_step=rollout_steps,
+                        previous_qpos=previous_sim_qpos,
+                    )
 
                     if task_env.eval_success:
                         succ = True
@@ -932,6 +959,9 @@ def eval_remote_policy(
         notify_trial_end(model_client, task_name, now_seed, succ)
 
         if rollout_failed and rollout_steps == 0 and not succ:
+            if fixed_seeds is not None:
+                safe_close_env(task_env, clear_cache=True)
+                raise RuntimeError(f"Policy failed before acting at fixed seed {now_seed}")
             # Env broke before the policy could act (e.g. renderer buffer errors).
             # Don't burn an episode on it; clear caches and retry with the next seed.
             consecutive_env_errors += 1
@@ -955,6 +985,16 @@ def eval_remote_policy(
             print("\033[92mSuccess!\033[0m")
         else:
             print("\033[91mFail!\033[0m")
+
+        append_bread_episode_trace(
+            task_env,
+            seed=now_seed,
+            episode_id=now_id,
+            success=succ,
+            rollout_steps=rollout_steps,
+            task_name=task_name,
+            checkpoint=str(args.get("ckpt_setting", "")),
+        )
 
         now_id += 1
         task_env.close_env(clear_cache=((succ_seed + 1) % clear_cache_freq == 0))
@@ -1060,6 +1100,122 @@ def robotwin_obs_to_xpolicylab(
         "state": convert_state(observation, task_env=task_env),
         "additional_info": {"frequency": int(frequency)},
     }
+
+
+def capture_simulated_arm_qpos(task_env: Any) -> np.ndarray:
+    """Read physical simulated arm joint positions, excluding gripper values."""
+    robot = getattr(task_env, "robot", None)
+    if robot is None:
+        raise RuntimeError("Cannot record simulated qpos: task_env.robot is unavailable")
+    left = np.asarray(robot.get_left_arm_real_jointState(), dtype=np.float32)[:-1]
+    right = np.asarray(robot.get_right_arm_real_jointState(), dtype=np.float32)[:-1]
+    qpos = np.concatenate([left, right])
+    if qpos.shape != (12,) or not np.isfinite(qpos).all():
+        raise RuntimeError(f"Invalid simulated arm qpos: shape={qpos.shape}")
+    return qpos
+
+
+def append_bread_episode_trace(
+    task_env: Any,
+    *,
+    seed: int,
+    episode_id: int,
+    success: bool,
+    rollout_steps: int,
+    task_name: str,
+    checkpoint: str,
+) -> None:
+    """Save task outcome and each bread's final basket placement for stratified eval."""
+    trace_file = os.environ.get("ROBOTWIN_BREAD_EPISODE_TRACE_FILE")
+    if not trace_file:
+        return
+    basket = getattr(task_env, "breadbasket", None)
+    bread = getattr(task_env, "bread", None)
+    bread_ids = getattr(task_env, "bread_id", None)
+    if basket is None or bread is None or bread_ids is None:
+        raise RuntimeError("Bread episode trace requested for a task without bread actors")
+    basket_position = np.asarray(basket.get_pose().p, dtype=np.float32)
+    if basket_position.shape != (3,):
+        raise RuntimeError("Invalid basket position")
+    placements = []
+    for asset_id, actor in zip(bread_ids, bread, strict=True):
+        position = np.asarray(actor.get_pose().p, dtype=np.float32)
+        in_basket = bool(
+            np.all(np.abs(position[:2] - basket_position[:2]) < 0.05)
+            and position[2] > 0.73 + task_env.table_z_bias
+        )
+        placements.append(
+            {
+                "asset": f"075_bread/base{int(asset_id)}",
+                "final_position": position.tolist(),
+                "in_basket": in_basket,
+                "fell_below_table": bool(position[2] < 0.50 + task_env.table_z_bias),
+            }
+        )
+    record = {
+        "task": task_name,
+        "checkpoint": checkpoint,
+        "seed": int(seed),
+        "episode_id": int(episode_id),
+        "task_success": bool(success),
+        "rollout_steps": int(rollout_steps),
+        "basket_position": basket_position.tolist(),
+        "breads": placements,
+    }
+    step_deltas = getattr(task_env, "arm_physics_step_delta_rad", [])
+    second_differences = getattr(task_env, "arm_physics_second_difference_rad", [])
+    if step_deltas:
+        record["arm_physics_step_delta_rad"] = {
+            "count": len(step_deltas),
+            "median": float(np.median(step_deltas)),
+            "p95": float(np.percentile(step_deltas, 95)),
+            "max": float(np.max(step_deltas)),
+        }
+    if second_differences:
+        record["arm_physics_second_difference_rad"] = {
+            "count": len(second_differences),
+            "median": float(np.median(second_differences)),
+            "p95": float(np.percentile(second_differences, 95)),
+            "max": float(np.max(second_differences)),
+        }
+    path = Path(trace_file)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(record, allow_nan=False) + "\n")
+
+
+def append_simulated_qpos_trace(
+    task_env: Any,
+    target_action: np.ndarray,
+    *,
+    seed: int,
+    rollout_step: int,
+    previous_qpos: np.ndarray | None,
+) -> np.ndarray | None:
+    """Record actual qpos after the simulator completes one planned action."""
+    trace_file = os.environ.get("ROBOTWIN_QPOS_TRACE_FILE")
+    if not trace_file:
+        return None
+    target = np.asarray(target_action, dtype=np.float32).reshape(-1)
+    arm_indices = np.asarray([0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12])
+    if target.shape != (14,) or not np.isfinite(target).all():
+        raise RuntimeError(f"Invalid qpos-trace target action: shape={target.shape}")
+    qpos = capture_simulated_arm_qpos(task_env)
+    record = {
+        "seed": int(seed),
+        "rollout_step": int(rollout_step),
+        "target_arm_joint_position": target[arm_indices].tolist(),
+        "actual_arm_qpos_after_planned_action": qpos.tolist(),
+        "target_minus_actual_max_abs_rad": float(np.abs(target[arm_indices] - qpos).max()),
+        "actual_qpos_endpoint_delta_max_abs_rad": (
+            float(np.abs(qpos - previous_qpos).max()) if previous_qpos is not None else None
+        ),
+    }
+    path = Path(trace_file)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(record, allow_nan=False) + "\n")
+    return qpos
 
 
 def normalize_action_chunk(actions: Any) -> list[Any]:

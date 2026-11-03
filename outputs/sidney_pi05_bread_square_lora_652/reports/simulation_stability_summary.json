@@ -1,0 +1,299 @@
+{
+  "checkpoint": "/home/catlab/RoboTwin/outputs/sidney_pi05_bread_square_lora_652/checkpoints/005216/pretrained_model",
+  "task": "place_square_bread_basket",
+  "task_config": "square_bread_eval",
+  "episodes": 5,
+  "seed_range": [
+    0,
+    4
+  ],
+  "successes": 3,
+  "failures": 2,
+  "success_rate": 0.6,
+  "failure_seeds": [
+    1,
+    4
+  ],
+  "episode_step_limit": 1000,
+  "episode_result_dir": "/home/catlab/RoboTwin/eval_result/place_square_bread_basket/Pi_05/square_bread_eval/sidney_pi05_bread_square_lora_652-step5216/2026-10-18_08-31-21_402658",
+  "stability_trace": "/home/catlab/RoboTwin/outputs/sidney_pi05_bread_square_lora_652/reports/stability.jsonl",
+  "stability_metrics": {
+    "inference_seconds": {
+      "median": 0.35163534386083484,
+      "p95": 0.4287084915675223,
+      "max": 0.4377409750595689
+    },
+    "first_arm_target_minus_state_max_abs": {
+      "median": 0.2754461169242859,
+      "p95": 2.552189970016479,
+      "max": 6.071372985839844
+    },
+    "executed_max_arm_step_delta": {
+      "median": 0.05409955978393555,
+      "p95": 0.1902162551879882,
+      "max": 0.2794792652130127
+    },
+    "finite_predictions": true,
+    "executed_steps_per_query": 25,
+    "queries": 109,
+    "arm_target_state_deviation_over_0_5_rad": 29,
+    "arm_target_state_deviation_over_1_rad": 20,
+    "executed_chunk_max_step_over_0_2_rad": 5
+  },
+  "training_action_distribution": {
+    "episode_ids": [
+      1,
+      2,
+      5,
+      9,
+      10,
+      15,
+      16,
+      17,
+      18,
+      19,
+      24,
+      27,
+      30,
+      32,
+      33,
+      36,
+      40,
+      41,
+      43,
+      44,
+      47,
+      49
+    ],
+    "frames": 5069,
+    "min": [
+      -0.9883082509040833,
+      -5.8431446632312145e-06,
+      -3.2559328246861696e-05,
+      -1.5454925298690796,
+      -0.030484389513731003,
+      -1.2755413055419922,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.6082388162612915,
+      -0.005798196420073509,
+      -1.0986082553863525,
+      0.0
+    ],
+    "max": [
+      9.269662768929265e-06,
+      2.406822443008423,
+      2.0427892208099365,
+      5.038233575760387e-05,
+      0.04933420568704605,
+      0.9819389581680298,
+      1.0,
+      0.9950199723243713,
+      2.554605484008789,
+      2.5901763439178467,
+      0.0,
+      0.03891430050134659,
+      1.0625760555267334,
+      1.0
+    ]
+  },
+  "online_predicted_full_50_step_chunk_ranges": {
+    "min": [
+      -7.15833854675293,
+      -0.005418062210083008,
+      -0.013655304908752441,
+      -1.5795083045959473,
+      -0.009051963686943054,
+      -5.8691911697387695,
+      -0.05397540330886841,
+      -0.42374151945114136,
+      0.08764290809631348,
+      0.06070166826248169,
+      -2.295165538787842,
+      -0.16523629426956177,
+      -3.209094762802124,
+      -0.017261266708374023
+    ],
+    "max": [
+      0.1137586385011673,
+      3.381394863128662,
+      4.016837120056152,
+      1.3597276210784912,
+      1.4624722003936768,
+      1.7954000234603882,
+      1.003629446029663,
+      1.078366994857788,
+      3.400607109069824,
+      5.118466377258301,
+      -0.018220335245132446,
+      0.3078919053077698,
+      0.6971861124038696,
+      1.0157735347747803
+    ],
+    "note": "Model predicts 50 actions; the evaluator executes the first 25."
+  },
+  "predicted_range_comparison_by_dimension": [
+    {
+      "dimension": 0,
+      "train_min": -0.9883082509040833,
+      "train_max": 9.269662768929265e-06,
+      "predicted_min": -7.15833854675293,
+      "predicted_max": 0.1137586385011673,
+      "chunks_beyond_train_range_plus_0_1": 25
+    },
+    {
+      "dimension": 1,
+      "train_min": -5.8431446632312145e-06,
+      "train_max": 2.406822443008423,
+      "predicted_min": -0.005418062210083008,
+      "predicted_max": 3.381394863128662,
+      "chunks_beyond_train_range_plus_0_1": 21
+    },
+    {
+      "dimension": 2,
+      "train_min": -3.2559328246861696e-05,
+      "train_max": 2.0427892208099365,
+      "predicted_min": -0.013655304908752441,
+      "predicted_max": 4.016837120056152,
+      "chunks_beyond_train_range_plus_0_1": 19
+    },
+    {
+      "dimension": 3,
+      "train_min": -1.5454925298690796,
+      "train_max": 5.038233575760387e-05,
+      "predicted_min": -1.5795083045959473,
+      "predicted_max": 1.3597276210784912,
+      "chunks_beyond_train_range_plus_0_1": 12
+    },
+    {
+      "dimension": 4,
+      "train_min": -0.030484389513731003,
+      "train_max": 0.04933420568704605,
+      "predicted_min": -0.009051963686943054,
+      "predicted_max": 1.4624722003936768,
+      "chunks_beyond_train_range_plus_0_1": 30
+    },
+    {
+      "dimension": 5,
+      "train_min": -1.2755413055419922,
+      "train_max": 0.9819389581680298,
+      "predicted_min": -5.8691911697387695,
+      "predicted_max": 1.7954000234603882,
+      "chunks_beyond_train_range_plus_0_1": 22
+    },
+    {
+      "dimension": 6,
+      "train_min": 0.0,
+      "train_max": 1.0,
+      "predicted_min": -0.05397540330886841,
+      "predicted_max": 1.003629446029663,
+      "chunks_beyond_train_range_plus_0_1": 0
+    },
+    {
+      "dimension": 7,
+      "train_min": 0.0,
+      "train_max": 0.9950199723243713,
+      "predicted_min": -0.42374151945114136,
+      "predicted_max": 1.078366994857788,
+      "chunks_beyond_train_range_plus_0_1": 7
+    },
+    {
+      "dimension": 8,
+      "train_min": 0.0,
+      "train_max": 2.554605484008789,
+      "predicted_min": 0.08764290809631348,
+      "predicted_max": 3.400607109069824,
+      "chunks_beyond_train_range_plus_0_1": 11
+    },
+    {
+      "dimension": 9,
+      "train_min": 0.0,
+      "train_max": 2.5901763439178467,
+      "predicted_min": 0.06070166826248169,
+      "predicted_max": 5.118466377258301,
+      "chunks_beyond_train_range_plus_0_1": 12
+    },
+    {
+      "dimension": 10,
+      "train_min": -1.6082388162612915,
+      "train_max": 0.0,
+      "predicted_min": -2.295165538787842,
+      "predicted_max": -0.018220335245132446,
+      "chunks_beyond_train_range_plus_0_1": 6
+    },
+    {
+      "dimension": 11,
+      "train_min": -0.005798196420073509,
+      "train_max": 0.03891430050134659,
+      "predicted_min": -0.16523629426956177,
+      "predicted_max": 0.3078919053077698,
+      "chunks_beyond_train_range_plus_0_1": 10
+    },
+    {
+      "dimension": 12,
+      "train_min": -1.0986082553863525,
+      "train_max": 1.0625760555267334,
+      "predicted_min": -3.209094762802124,
+      "predicted_max": 0.6971861124038696,
+      "chunks_beyond_train_range_plus_0_1": 13
+    },
+    {
+      "dimension": 13,
+      "train_min": 0.0,
+      "train_max": 1.0,
+      "predicted_min": -0.017261266708374023,
+      "predicted_max": 1.0157735347747803,
+      "chunks_beyond_train_range_plus_0_1": 0
+    }
+  ],
+  "interpretation": "No nonfinite predictions or server faults. The evaluator state is generated from RoboTwin get_drive_target(), so target-vs-state measures commanded setpoint discontinuity, not measured qpos or physical velocity. Most executed 25-step chunks are smooth internally, but a minority have large target jumps; the maximum was 6.07 rad. The policy also generated full-horizon action extrema outside the square-demo range. Simulator-only assessment.",
+  "measured_qpos_diagnostic": {
+    "seed": 0,
+    "episode_result": "success",
+    "result": "1/1 (diagnostic episode only)",
+    "samples": 229,
+    "sample_point": "after each TOPP-planned joint action completes; not every physics substep",
+    "target_to_actual_qpos_max_abs_rad": {
+      "median": 0.005053512752056122,
+      "p95": 0.006541728973388671,
+      "max": 0.03860330581665039
+    },
+    "actual_qpos_endpoint_change_per_planned_action_rad": {
+      "median": 0.015570193529129028,
+      "p95": 0.09814373254775996,
+      "max": 0.44206780195236206
+    },
+    "actual_arm_qpos_min_rad": [
+      -0.9468974471092224,
+      0.027718134224414825,
+      0.00370441609993577,
+      -1.167379379272461,
+      -0.000995295587927103,
+      -0.00473953178152442,
+      -0.016845034435391426,
+      0.11509253829717636,
+      0.06863991171121597,
+      -1.279994010925293,
+      -0.0667557343840599,
+      -0.9103426337242126
+    ],
+    "actual_arm_qpos_max_rad": [
+      0.018316328525543213,
+      2.042224884033203,
+      1.529718041419983,
+      0.022091595456004143,
+      0.07668944448232651,
+      0.7599568367004395,
+      0.8894721865653992,
+      2.0210213661193848,
+      1.5344123840332031,
+      -0.021396003663539886,
+      0.022230442613363266,
+      0.31734776496887207
+    ],
+    "trace": "/home/catlab/RoboTwin/outputs/sidney_pi05_bread_square_lora_652/reports/measured_qpos_endpoints.jsonl",
+    "limitations": "One successful seed only; qpos is sampled at action endpoints, so peak within-trajectory velocity/acceleration was not measured."
+  }
+}

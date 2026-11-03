@@ -1,0 +1,57 @@
+dataset:
+  repo_id: RoboTwin-bread-demo-clean-local50-aloha_agilex-joint
+  root: /home/catlab/robotwin-vla-miniloop/data/lerobot/RoboTwin-bread-demo-clean-local50-aloha_agilex-joint
+  episodes: [1, 2, 5, 9, 10, 15, 16, 17, 18, 19, 24, 27, 30, 32, 33, 36, 40, 41, 43, 44, 47, 49]
+  image_transforms:
+    enable: false
+  use_imagenet_stats: true
+  video_backend: pyav
+  streaming: false
+
+policy:
+  type: pi05
+  pretrained_path: /home/catlab/pi05_models/official-e49e2ab6c11f-camera-map-v1
+  device: cuda
+  dtype: bfloat16
+  use_amp: false
+  use_peft: false
+  push_to_hub: false
+  gradient_checkpointing: true
+  compile_model: false
+
+output_dir: outputs/sidney_pi05_bread_square_lora_652
+job_name: sidney_pi05_bread_square_lora_652
+resume: false
+seed: 1000
+num_workers: 0
+batch_size: 1
+steps: 5216
+eval_freq: 0
+log_freq: 80
+save_checkpoint: true
+save_freq: 800
+use_policy_training_preset: false
+
+optimizer:
+  type: adamw
+  lr: 2.5e-6
+  weight_decay: 0.01
+  grad_clip_norm: 1.0
+  betas: [0.9, 0.95]
+  eps: 1.0e-8
+
+scheduler:
+  type: cosine_decay_with_warmup
+  num_warmup_steps: 50
+  num_decay_steps: 652
+  peak_lr: 2.5e-6
+  decay_lr: 2.5e-7
+
+peft:
+  method_type: LORA
+  r: 8
+  full_training_modules: []
+
+wandb:
+  enable: false
+  disable_artifact: true

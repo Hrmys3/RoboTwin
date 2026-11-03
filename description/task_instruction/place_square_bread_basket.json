@@ -1,0 +1,20 @@
+{
+  "full_description": "place both square bread pieces on the table into the basket using the available arms",
+  "schema": "{A} identifies the basket, {B} identifies the first square bread, {C} identifies the second square bread, and {a} identifies the arm configuration used",
+  "preference": "Use concise instructions describing both square bread pieces and the basket.",
+  "seen": [
+    "Place both square breads {B} and {C} in {A}.",
+    "Pick up both square bread pieces and put them in {A}.",
+    "Move the square breads from the table into {A}.",
+    "Grab {B} and {C} and place them inside {A}.",
+    "Transfer both square breads to {A}.",
+    "Lift {B} and {C} and set them in {A}.",
+    "Use {a} to place both square breads in {A}.",
+    "Move both square bread pieces into the basket {A}."
+  ],
+  "unseen": [
+    "Put both square bread pieces into {A}.",
+    "Carry {B} and {C} from the table to {A}.",
+    "Collect both square breads in the basket {A}."
+  ]
+}

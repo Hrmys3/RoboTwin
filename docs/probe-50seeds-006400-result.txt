@@ -1,0 +1,15 @@
+Timestamp: 2026-10-20_08-29-54
+
+Instruction Type: seen
+
+Instruction Mode: random
+
+Success: 39/50
+Success rate: 0.780000
+unknown: 39/50
+
+综合评分: 89.2 / 100
+  成功率   : 78.0%（40.0/40 分）
+  平均步长 : 成功集平均 210 步（38.1/40 分）
+  稳定度   : 平均抖动比 1.3322（11.1/20 分）
+  总用时   : 55 分钟

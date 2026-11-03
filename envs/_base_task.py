@@ -98,6 +98,13 @@ class Base_Task(gym.Env):
 
         self.now_obs = {}
         self.take_action_cnt = 0
+        # Populated only when a simulator evaluation explicitly requests
+        # physics-step arm stability measurements.
+        self.arm_physics_step_delta_rad = []
+        self.arm_physics_second_difference_rad = []
+        self._arm_physics_previous_qpos = None
+        self._arm_physics_previous_delta = None
+        self._arm_physics_joint_indices = None
         self.eval_video_path = kwags.get("eval_video_save_dir", None)
 
         self.save_freq = kwags.get("save_freq")
@@ -1731,6 +1738,28 @@ class Base_Task(gym.Env):
                 now_right_id += 1
 
             self.scene.step()
+            if os.environ.get("ROBOTWIN_PHYSICS_STABILITY") == "1":
+                if self._arm_physics_joint_indices is None:
+                    self._arm_physics_joint_indices = (
+                        [self.robot.left_entity.get_active_joints().index(joint) for joint in self.robot.left_arm_joints],
+                        [self.robot.right_entity.get_active_joints().index(joint) for joint in self.robot.right_arm_joints],
+                    )
+                left_indices, right_indices = self._arm_physics_joint_indices
+                arm_qpos = np.concatenate(
+                    (
+                        self.robot.left_entity.get_qpos()[left_indices],
+                        self.robot.right_entity.get_qpos()[right_indices],
+                    )
+                )
+                if self._arm_physics_previous_qpos is not None:
+                    delta = arm_qpos - self._arm_physics_previous_qpos
+                    self.arm_physics_step_delta_rad.append(float(np.max(np.abs(delta))))
+                    if self._arm_physics_previous_delta is not None:
+                        self.arm_physics_second_difference_rad.append(
+                            float(np.max(np.abs(delta - self._arm_physics_previous_delta)))
+                        )
+                    self._arm_physics_previous_delta = delta
+                self._arm_physics_previous_qpos = arm_qpos
             self._update_render()
                 
             if self.check_success():
