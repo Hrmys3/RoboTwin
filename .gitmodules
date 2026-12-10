@@ -1,4 +1,4 @@
 [submodule "XPolicyLab"]
 	path = XPolicyLab
-	url = https://github.com/XPolicyLab/XPolicyLab.git
+	url = https://github.com/Hrmys3/XPolicyLab.git
 	branch = main
