@@ -1,0 +1,8 @@
+--task_config
+demo_clean
+--test_num
+5
+--expert_check
+false
+--frequency
+15

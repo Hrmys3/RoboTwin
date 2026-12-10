@@ -1,0 +1,27 @@
+# Local reproduction of the Sidney competition inference protocol.
+# This is not evidence that the simulator matches the organizer's image.
+policy_name: Pi_05
+protocol: ws
+host: 127.0.0.1
+bench_name: RoboTwin
+task_name: place_bread_basket
+env_cfg_type: aloha_agilex
+seed: 0
+eval_batch: false
+checkpoint_num: 50000
+result_dir: /home/catlab/RoboTwin/eval_result
+obs_transform_pipeline: xspark-v1.0
+action_type: joint
+policy_uv_env_path: /home/catlab/RoboTwin/XPolicyLab/policy/Pi_05/openpi
+train_config_name: pi05_bread_aloha_lora
+repo_id: RoboTwin-bread-demo-clean-local50-aloha_agilex-joint
+port: 18084
+action_dim: 14
+ckpt_name: sidney_competition_local_base
+model_path: /home/catlab/pi05_models/official-e49e2ab6c11f-camera-map-v1
+project_execute_steps: 50
+project_gripper_clip: false
+prompt_mode: observation
+inference_seed_mode: per_query
+inference_repeat: 0
+stability_trace: /home/catlab/RoboTwin/outputs/sidney_pi05_competition_local/reports/base_stability.jsonl
