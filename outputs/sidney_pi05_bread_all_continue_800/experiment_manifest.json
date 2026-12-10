@@ -1,0 +1,21 @@
+{
+  "parent_adapter": "/home/catlab/RoboTwin/outputs/sidney_pi05_bread_square_lora_652/checkpoints/005216/pretrained_model",
+  "parent_adapter_sha256": "26c832393dbb79db384fb70ea325b6e2955f671257cb4382cbae0c3eaca3aa55",
+  "base_model": "/home/catlab/pi05_models/official-e49e2ab6c11f-camera-map-v1",
+  "base_model_sha256": "9a5381c3260fc58fdb4b90d17b93f9090bcbfbcd8e0287f9bf2acea2477a2bc3",
+  "dataset": "/home/catlab/robotwin-vla-miniloop/data/lerobot/RoboTwin-bread-demo-clean-local50-aloha_agilex-joint",
+  "dataset_episodes": 50,
+  "dataset_frames": 11962,
+  "bread_asset_counts": {
+    "075_bread/base0": 22,
+    "075_bread/base1": 13,
+    "075_bread/base3": 20,
+    "075_bread/base5": 16,
+    "075_bread/base6": 20
+  },
+  "micro_steps": 6400,
+  "optimizer_updates": 800,
+  "effective_batch_size": 8,
+  "normalizer_values_match_base": true,
+  "final_adapter": "/home/catlab/RoboTwin/outputs/sidney_pi05_bread_all_continue_800/checkpoints/last/pretrained_model/adapter_model.safetensors"
+}

@@ -1,0 +1,124 @@
+{
+  "episodes": 10,
+  "task_successes": 0,
+  "task_success_rate": 0.0,
+  "task_success_wilson95": [
+    0,
+    0.2775401687666166
+  ],
+  "by_asset": {
+    "075_bread/base0": {
+      "appearances": 3,
+      "placed": 0,
+      "fell_below_table": 0,
+      "episodes_present": 3,
+      "task_success_when_present": 0,
+      "placement_rate": 0.0,
+      "task_success_rate_when_present": 0.0,
+      "placement_wilson95": [
+        0,
+        0.5615060804490177
+      ]
+    },
+    "075_bread/base1": {
+      "appearances": 3,
+      "placed": 2,
+      "fell_below_table": 1,
+      "episodes_present": 2,
+      "task_success_when_present": 0,
+      "placement_rate": 0.6666666666666666,
+      "task_success_rate_when_present": 0.0,
+      "placement_wilson95": [
+        0.2076549551264879,
+        0.9385096847238394
+      ]
+    },
+    "075_bread/base3": {
+      "appearances": 5,
+      "placed": 2,
+      "fell_below_table": 0,
+      "episodes_present": 4,
+      "task_success_when_present": 0,
+      "placement_rate": 0.4,
+      "task_success_rate_when_present": 0.0,
+      "placement_wilson95": [
+        0.1176182311592533,
+        0.769280067791163
+      ]
+    },
+    "075_bread/base5": {
+      "appearances": 4,
+      "placed": 1,
+      "fell_below_table": 0,
+      "episodes_present": 3,
+      "task_success_when_present": 0,
+      "placement_rate": 0.25,
+      "task_success_rate_when_present": 0.0,
+      "placement_wilson95": [
+        0.045586062644636216,
+        0.6993639475573634
+      ]
+    },
+    "075_bread/base6": {
+      "appearances": 3,
+      "placed": 0,
+      "fell_below_table": 0,
+      "episodes_present": 2,
+      "task_success_when_present": 0,
+      "placement_rate": 0.0,
+      "task_success_rate_when_present": 0.0,
+      "placement_wilson95": [
+        0,
+        0.5615060804490177
+      ]
+    }
+  },
+  "simulated_qpos_endpoint_target_error_max_abs_rad": {
+    "count": 7000,
+    "median": 0.005166411399841309,
+    "p95": 0.24748255014419554,
+    "max": 2.713928461074829
+  },
+  "simulated_qpos_consecutive_endpoint_delta_max_abs_rad": {
+    "count": 6990,
+    "median": 0.010054171085357666,
+    "p95": 0.13484274148941036,
+    "max": 4.347726345062256
+  },
+  "policy_first_target_minus_observed_drive_target_max_abs_rad": {
+    "count": 280,
+    "median": 0.2001320719718933,
+    "p95": 3.015650999546051,
+    "max": 6.176924705505371
+  },
+  "policy_executed_chunk_adjacent_target_delta_max_abs_rad": {
+    "count": 280,
+    "median": 0.03536754846572876,
+    "p95": 0.19064443707466125,
+    "max": 0.33645856380462646
+  },
+  "policy_queries": 280,
+  "raw_executed_arm_targets_outside_demo_range": 14554,
+  "applied_arm_targets_outside_demo_range": 14554,
+  "arm_target_adjusted_elements": 0,
+  "raw_executed_arm_targets_outside_safety_range": 14554,
+  "applied_arm_targets_outside_safety_range": 14554,
+  "per_episode_physics_step_delta_max_rad": {
+    "count": 10,
+    "median": 0.004010558128356934,
+    "p95": 0.034095382690429665,
+    "max": 0.04292607307434082
+  },
+  "per_episode_physics_second_difference_max_rad": {
+    "count": 10,
+    "median": 0.0006930828094482422,
+    "p95": 0.03907995223999021,
+    "max": 0.04941868782043457
+  },
+  "notes": [
+    "Per-asset placement means final basket position; task success additionally requires both grippers open.",
+    "Qpos is measured at planned-action endpoints, not every physics step; endpoint delta is not velocity.",
+    "Policy-observed joint state is a drive target, not measured qpos.",
+    "Physics-step arm changes are sampled only when ROBOTWIN_PHYSICS_STABILITY=1; each value is the largest absolute change across 12 arm joints."
+  ]
+}
